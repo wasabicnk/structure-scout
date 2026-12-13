@@ -20,8 +20,14 @@ jobs:
         with:
           gradle-version: "9.6.0"
 
+      # Thử lại tối đa 3 lần nếu Maven bị lỗi tạm thời (429, timeout)
       - name: Build
-        run: gradle build --stacktrace
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 20
+          max_attempts: 3
+          retry_wait_seconds: 45
+          command: gradle build --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
