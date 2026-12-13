@@ -20,14 +20,16 @@ jobs:
         with:
           gradle-version: "9.6.0"
 
-      # Thử lại tối đa 3 lần nếu Maven bị lỗi tạm thời (429, timeout)
       - name: Build
-        uses: nick-fields/retry@v3
-        with:
-          timeout_minutes: 20
-          max_attempts: 3
-          retry_wait_seconds: 45
-          command: gradle build --stacktrace
+        shell: bash
+        run: |
+          for i in 1 2 3; do
+            echo "=== Lần build $i ==="
+            if gradle build --stacktrace; then exit 0; fi
+            echo "Build lỗi, chờ 45s rồi thử lại..."
+            sleep 45
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         with:
